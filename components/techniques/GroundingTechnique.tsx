@@ -13,7 +13,6 @@ const senses = [
 export const GroundingTechnique: React.FC<TechniqueInteractiveProps> = ({ onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [inputs, setInputs] = useState<string[]>(Array(senses[currentStep].count).fill(''));
-  const [isCompleted, setIsCompleted] = useState(false);
 
   const handleInputChange = (index: number, value: string) => {
     const newInputs = [...inputs];
@@ -27,20 +26,10 @@ export const GroundingTechnique: React.FC<TechniqueInteractiveProps> = ({ onComp
       setCurrentStep(prev => prev + 1);
       setInputs(Array(senses[currentStep + 1].count).fill(''));
     } else {
-      setIsCompleted(true);
       setTimeout(() => onComplete(), 1000);
     }
   };
 
-  if (isCompleted) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.completedText}>
-          🎉 Отлично! Заземление завершено.
-        </Text>
-      </View>
-    );
-  }
 
   const currentSense = senses[currentStep];
 

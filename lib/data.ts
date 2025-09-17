@@ -1,7 +1,6 @@
 import { FeedbackComponent } from '@/components/FeedbackModel';
 import { BodyScanTechnique } from '@/components/techniques/BodyScanTechnique';
 import { BreathingTechnique } from '@/components/techniques/BreathingTechnique';
-import { EmergencyRelaxTechnique } from '@/components/techniques/EmergencyRelaxTechnique';
 import { GroundingTechnique } from '@/components/techniques/GroundingTechnique';
 import { ComponentType } from 'react';
 
@@ -52,17 +51,6 @@ export const techniques = {
     category: "meditation",
     component: GroundingTechnique,
   },
-  emergencyRelax: {
-    id:"emergencyRelax",
-    title: "Срочная релаксация",
-    description: "Быстро расслабляет тело при стрессовой ситуации",
-    icon: "flash",
-    action: "Начать",
-    duration: "2 мин",
-    difficulty: "medium",
-    category: "emergency",
-    component: EmergencyRelaxTechnique,
-  },
   awareness: {
     id: "awareness",
     title: "Осознание дыхания",
@@ -99,12 +87,12 @@ export const protocols = {
   sos: {
     id: "sos",
     title: "Экстренный протокол",
-    techniques: ["bodyScan", "emergencyRelax", "grounding"],
+    techniques: ["bodyScan", "grounding"],
   },
   panic: {
     id: "panic",
     title: "Паника",
-    techniques: ["bodyScan", "emergencyRelax", "grounding"],
+    techniques: ["bodyScan", "grounding"],
   },
   flashback: {
     id: "flashback",

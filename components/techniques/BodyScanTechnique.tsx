@@ -24,21 +24,18 @@ export const BodyScanTechnique: React.FC<TechniqueInteractiveProps> = ({
   onComplete = () => {} // Default to empty function to prevent undefined errors
 }) => {
   const [currentPart, setCurrentPart] = useState(0);
-  const [isCompleted, setIsCompleted] = useState(false);
   const [timer, setTimer] = useState(10); // 10-second timer per body part
 
   // Timer logic
   useEffect(() => {
-    if (isCompleted) return;
-
     const interval = setInterval(() => {
       setTimer(prev => {
         if (prev <= 1) {
           if (currentPart < bodyParts.length - 1) {
             setCurrentPart(prevPart => prevPart + 1);
-            return 10; // Reset timer for next body part
+            return 10;
           } else {
-            setIsCompleted(true);
+            onComplete(); // Просто вызываем завершение
             return 0;
           }
         }
@@ -46,71 +43,17 @@ export const BodyScanTechnique: React.FC<TechniqueInteractiveProps> = ({
       });
     }, 1000);
 
-    return () => clearInterval(interval); // Cleanup on unmount
-  }, [currentPart, isCompleted]);
+    return () => clearInterval(interval);
+  }, [currentPart, onComplete]);
 
   const handleNext = () => {
     if (currentPart < bodyParts.length - 1) {
       setCurrentPart(prev => prev + 1);
       setTimer(10); // Reset timer
     } else {
-      setIsCompleted(true);
+       onComplete();
     }
   };
-
-  const handleRestart = () => {
-    setCurrentPart(0);
-    setIsCompleted(false);
-    setTimer(10);
-  };
-
-  const handleExit = () => {
-    onComplete();
-  };
-
-  if (isCompleted) {
-    return (
-      <View style={{ alignItems: 'center', marginTop: 16, padding: 20 }}>
-        <Text style={{ fontSize: 18, color: '#10B981', textAlign: 'center', fontWeight: '600' }}>
-          ✅ Медитация завершена!
-        </Text>
-        <Text style={{ fontSize: 14, color: '#6B7280', textAlign: 'center', marginTop: 8, marginBottom: 20 }}>
-          Вы успешно прошли сканирование тела. Чувствуете себя спокойнее?
-        </Text>
-        
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#4F46E5',
-            paddingHorizontal: 24,
-            paddingVertical: 12,
-            borderRadius: 20,
-            marginBottom: 12,
-          }}
-          onPress={handleRestart}
-          accessibilityLabel="Повторить медитацию"
-        >
-          <Text style={{ color: 'white', fontWeight: '600', fontSize: 16 }}>
-            Повторить
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={{
-            backgroundColor: '#6B7280',
-            paddingHorizontal: 24,
-            paddingVertical: 12,
-            borderRadius: 20,
-          }}
-          onPress={handleExit}
-          accessibilityLabel="Выйти из медитации"
-        >
-          <Text style={{ color: 'white', fontWeight: '600', fontSize: 16 }}>
-            Выйти
-          </Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
 
   return (
     <View style={{ alignItems: 'center', marginTop: 16, padding: 20 }}>

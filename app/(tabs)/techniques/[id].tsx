@@ -1,3 +1,4 @@
+import { TechniqueWrapper } from '@/components/TechniqueWrapper';
 import { TechniqueID, techniques } from '@/lib/data';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -40,18 +41,18 @@ export default function TechniqueDetailScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.interactiveSection}>
-          {InteractiveComponent ? (
-            <InteractiveComponent
+        <TechniqueWrapper
+          title={technique.title}
+          description={technique.description}
+          onComplete={handleComplete}
+        >
+          {(finish) => (
+            <InteractiveComponent 
               techniqueId={technique.id}
-              onComplete={handleComplete}
+              onComplete={finish}
             />
-          ) : (
-            <TouchableOpacity style={styles.button} onPress={handleComplete}>
-              <Text style={styles.buttonText}>Завершить</Text>
-            </TouchableOpacity>
           )}
-        </View>
+        </TechniqueWrapper>
       </ScrollView>
     </View>
   );
