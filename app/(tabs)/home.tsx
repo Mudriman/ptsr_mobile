@@ -1,17 +1,17 @@
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { useRouter } from "expo-router";
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SupportMessage } from "@/components/SupportMessage";
-import { StateButton } from "@/components/StateButton";
+import { StateButton } from "@/components/ui/StateButton";
 import { states } from "@/lib/data";
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from "expo-router";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 
-export default function SosScreen() {
+const SosScreen = () => {
   const router = useRouter();
 
   const handleStateSelect = (stateType: string) => {
     router.push({
-      pathname: "/HomeStack/protocol",
-      params: { state: stateType }
+      pathname: `/protocols/[id]`,
+      params: { id: stateType}
     });
   };
 
@@ -35,7 +35,7 @@ export default function SosScreen() {
           fontSize: 28,
           fontWeight: '700',
           textAlign: 'center',
-          marginVertical: 24,
+          marginVertical: 12,
           color: '#111827',
           lineHeight: 36,
         }}>
@@ -59,7 +59,7 @@ export default function SosScreen() {
             shadowRadius: 8,
             elevation: 6,
           }}
-         onPress={() => handleStateSelect("panic")}
+          onPress={() => handleStateSelect("panic")}
           activeOpacity={0.8}
         >
           <MaterialCommunityIcons name="heart-pulse" size={28} color="#FFFFFF" />
@@ -91,7 +91,7 @@ export default function SosScreen() {
             description={state.description}
             iconName={state.iconName}
             color={state.color}
-            onPress={() => handleStateSelect(state.type)}
+            onPress={() => handleStateSelect(state.protocolId)}
           />
         ))}
 
@@ -99,3 +99,5 @@ export default function SosScreen() {
     </View>
   );
 }
+
+export default SosScreen;
