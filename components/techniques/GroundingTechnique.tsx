@@ -1,91 +1,236 @@
-import { TechniqueInteractiveProps } from '@/lib/data';
-import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const senses = [
-  { type: 'see', label: '5 вещей, которые вы видите', emoji: '👀', count: 5 },
-  { type: 'touch', label: '4 вещи, которые вы ощущаете', emoji: '✋', count: 4 },
-  { type: 'hear', label: '3 звука, которые вы слышите', emoji: '👂', count: 3 },
-  { type: 'smell', label: '2 запаха, которые вы чувствуете', emoji: '👃', count: 2 },
-  { type: 'taste', label: '1 вкус, который вы ощущаете', emoji: '👅', count: 1 },
+interface GroundingTechniqueProps {
+  techniqueId: string;
+  mode?: string;
+  protocolId?: string;
+  currentIndex?: number;
+  onComplete?: () => void;
+}
+
+const { width, height } = Dimensions.get('window');
+
+const groundingSteps = [
+  {
+    step: 1,
+    title: '5 вещей, которые видите',
+    instruction: 'Посмотрите вокруг и назовите 5 вещей, которые вы видите',
+    examples: 'окно, книга, растение, лампа, ручка',
+    emoji: '👀',
+    color: '#3B82F6'
+  },
+  {
+    step: 2,
+    title: '4 вещи, которые чувствуете',
+    instruction: 'Прикоснитесь и назовите 4 вещи, которые вы ощущаете',
+    examples: 'текстура стола, температура воздуха, одежда на теле, поверхность стула',
+    emoji: '✋',
+    color: '#10B981'
+  },
+  {
+    step: 3,
+    title: '3 звука, которые слышите',
+    instruction: 'Прислушайтесь и назовите 3 звука вокруг',
+    examples: 'гул компьютера, шум за окном, собственное дыхание',
+    emoji: '👂',
+    color: '#F59E0B'
+  },
+  {
+    step: 4,
+    title: '2 запаха, которые чувствуете',
+    instruction: 'Вдохните и назовите 2 запаха',
+    examples: 'свежий воздух, запах кофе, аромат духов',
+    emoji: '👃',
+    color: '#8B5CF6'
+  },
+  {
+    step: 5,
+    title: '1 вкус, который ощущаете',
+    instruction: 'Осознайте 1 вкус во рту',
+    examples: 'вкус воды, послевкусие еды, нейтральный вкус',
+    emoji: '👅',
+    color: '#EF4444'
+  }
 ];
 
-export const GroundingTechnique: React.FC<TechniqueInteractiveProps> = ({ onComplete }) => {
+export const GroundingTechnique: React.FC<GroundingTechniqueProps> = ({
+  techniqueId,
+  mode,
+  protocolId,
+  currentIndex = 0,
+  onComplete
+}) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [inputs, setInputs] = useState<string[]>(Array(senses[currentStep].count).fill(''));
 
-  const handleInputChange = (index: number, value: string) => {
-    const newInputs = [...inputs];
-    newInputs[index] = value;
-    setInputs(newInputs);
-  };
+  const currentStepData = groundingSteps[currentStep];
+  const isLastStep = currentStep === groundingSteps.length - 1;
 
   const handleNext = () => {
-    if (inputs.some(i => i.trim() === '')) return; // нельзя перейти, пока не заполнено
-    if (currentStep < senses.length - 1) {
+    if (!isLastStep) {
       setCurrentStep(prev => prev + 1);
-      setInputs(Array(senses[currentStep + 1].count).fill(''));
     } else {
-      setTimeout(() => onComplete(), 1000);
+      onComplete?.();
     }
   };
 
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      setCurrentStep(prev => prev - 1);
+    }
+  };
 
-  const currentSense = senses[currentStep];
+  const handleComplete = () => {
+    onComplete?.();
+  };
 
   return (
-    <View style={styles.center}>
-      <Text style={styles.emoji}>{currentSense.emoji}</Text>
-      <Text style={styles.label}>{currentSense.label}</Text>
-      <Text style={styles.instruction}>Введите их ниже:</Text>
-
-      {inputs.map((val, idx) => (
-        <TextInput
-          key={idx}
-          style={styles.input}
-          placeholder={`${idx + 1}`}
-          value={val}
-          onChangeText={(text) => handleInputChange(idx, text)}
-        />
-      ))}
-
-      <Text style={styles.step}>Шаг {currentStep + 1} из {senses.length}</Text>
-
-      <TouchableOpacity
-        style={[styles.button, inputs.some(i => i.trim() === '') && styles.buttonDisabled]}
-        onPress={handleNext}
-        disabled={inputs.some(i => i.trim() === '')}
-      >
-        <Text style={styles.buttonText}>
-          {currentStep === senses.length - 1 ? 'Завершить' : 'Далее'}
+    <View style={[styles.container, { backgroundColor: `${currentStepData.color}15` }]}>
+      {/* Прогресс */}
+      <View style={styles.progressContainer}>
+        <Text style={styles.progressText}>
+          Шаг {currentStep + 1} из {groundingSteps.length}
         </Text>
-      </TouchableOpacity>
+        <View style={styles.progressBar}>
+          <View 
+            style={[
+              styles.progressFill, 
+              { 
+                width: `${((currentStep + 1) / groundingSteps.length) * 100}%`,
+                backgroundColor: currentStepData.color
+              }
+            ]} 
+          />
+        </View>
+      </View>
+
+      {/* Основной контент */}
+      <View style={styles.content}>
+        <Text style={[styles.stepEmoji, { color: currentStepData.color }]}>
+          {currentStepData.emoji}
+        </Text>
+        
+        <Text style={styles.stepTitle}>
+          {currentStepData.title}
+        </Text>
+        
+        <Text style={styles.instruction}>
+          {currentStepData.instruction}
+        </Text>
+        
+        <View style={styles.examplesBox}>
+          <Text style={styles.examplesText}>{currentStepData.examples}</Text>
+        </View>
+      </View>
+
+      {/* Управление */}
+      <View style={styles.controls}>
+        <TouchableOpacity 
+          style={[styles.button, styles.secondaryButton]}
+          onPress={handlePrevious}
+          disabled={currentStep === 0}
+        >
+          <Text style={styles.buttonText}>Назад</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={[styles.button, { backgroundColor: currentStepData.color }]}
+          onPress={handleNext}
+        >
+          <Text style={styles.buttonText}>
+            {isLastStep ? 'Завершить' : 'Далее'}
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  center: { alignItems: 'center', marginTop: 20 },
-  emoji: { fontSize: 36, marginBottom: 12 },
-  label: { fontSize: 20, fontWeight: '600', marginBottom: 8, textAlign: 'center' },
-  instruction: { fontSize: 14, color: '#6B7280', marginBottom: 12 },
-  input: {
-    width: '80%',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
+  container: {
+    flex: 1,
+    padding: width * 0.05,
+  },
+  progressContainer: {
+    marginBottom: height * 0.03,
+  },
+  progressText: {
+    fontSize: width * 0.04,
+    color: '#6B7280',
+    marginBottom: height * 0.01,
+    textAlign: 'center',
+  },
+  progressBar: {
+    height: 6,
+    backgroundColor: '#E5E7EB',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: width * 0.01,
+    marginBottom: height * 0.02,
+  },
+  stepEmoji: {
+    fontSize: width * 0.2,
+    marginBottom: height * 0.02,
+  },
+  stepTitle: {
+    fontSize: width * 0.06,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: height * 0.02,
+    color: '#1F2937',
+  },
+  instruction: {
+    fontSize: width * 0.045,
+    textAlign: 'center',
+    color: '#374151',
+    marginBottom: height * 0.03,
+    lineHeight: width * 0.06,
+  },
+  examplesBox: {
+    backgroundColor: 'white',
+    padding: width * 0.04,
     borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 8,
+    width: '100%',
   },
-  step: { fontSize: 12, color: '#9CA3AF', marginBottom: 16 },
+  examplesText: {
+    fontSize: width * 0.04,
+    color: '#374151',
+    fontStyle: 'italic',
+    textAlign: 'center',
+  },
+  controls: {
+    flexDirection: 'row',
+    gap: width * 0.02,
+    justifyContent: 'space-between',
+  },
   button: {
-    backgroundColor: '#4F46E5',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 20,
+    flex: 1,
+    paddingVertical: height * 0.015,
+    paddingHorizontal: width * 0.02,
+    borderRadius: 12,
+    alignItems: 'center',
+    minHeight: height * 0.06,
+    justifyContent: 'center',
   },
-  buttonDisabled: { backgroundColor: '#A5B4FC' },
-  buttonText: { color: 'white', fontWeight: '600' },
-  completedText: { fontSize: 18, color: '#10B981', textAlign: 'center', marginTop: 20 },
+  secondaryButton: {
+    backgroundColor: '#6B7280',
+  },
+  completeButton: {
+    backgroundColor: '#EF4444',
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: width * 0.035,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
 });

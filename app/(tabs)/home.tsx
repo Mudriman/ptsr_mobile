@@ -21,7 +21,6 @@ const SosScreen = () => {
       <ScrollView
         contentContainerStyle={{
           padding: 20,
-          paddingBottom: 40
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -35,7 +34,7 @@ const SosScreen = () => {
           fontSize: 28,
           fontWeight: '700',
           textAlign: 'center',
-          marginVertical: 12,
+          marginBottom: 12,
           color: '#111827',
           lineHeight: 36,
         }}>
@@ -48,7 +47,7 @@ const SosScreen = () => {
             width: '100%',
             paddingVertical: 20,
             borderRadius: 20,
-            marginBottom: 32,
+            marginBottom: 12,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
@@ -59,7 +58,7 @@ const SosScreen = () => {
             shadowRadius: 8,
             elevation: 6,
           }}
-          onPress={() => handleStateSelect("panic")}
+          onPress={() => handleStateSelect("sos")}
           activeOpacity={0.8}
         >
           <MaterialCommunityIcons name="heart-pulse" size={28} color="#FFFFFF" />

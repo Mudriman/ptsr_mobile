@@ -28,7 +28,7 @@ export default function TabLayout() {
 
         tabBarStyle: {
           backgroundColor: isDark ? "#1f2937" : "#ffffff",
-          position: "absolute",
+          // position: "absolute",
           borderTopWidth: 0,
           marginHorizontal: 16,
           marginBottom: 12,

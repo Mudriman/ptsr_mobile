@@ -1,15 +1,21 @@
-import { TechniqueWrapper } from '@/components/TechniqueWrapper';
-import { TechniqueID, techniques } from '@/lib/data';
+import { ProtocolID, protocols, TechniqueID, techniques } from '@/lib/data';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function TechniqueDetailScreen() {
-  const { id } = useLocalSearchParams();
+  const { 
+    id, 
+    mode, 
+    protocolId, 
+    currentIndex = 0
+  } = useLocalSearchParams();
+  
   const router = useRouter();
 
   const technique = techniques[id as TechniqueID];
-
+  const protocol = protocolId ? protocols[protocolId as ProtocolID] : null;
+  
   if (!technique) {
     return (
       <View style={styles.container}>
@@ -20,8 +26,34 @@ export default function TechniqueDetailScreen() {
 
   const InteractiveComponent = technique.component;
 
-  const handleComplete = () => {
-    router.replace('/techniques');
+  // Навигация к следующей технике в протоколе
+  const goToNextTechnique = () => {
+    if (mode === 'protocol' && protocolId && protocol) {
+      const nextIndex = parseInt(currentIndex as string) + 1;
+      
+      if (nextIndex < protocol.techniques.length) {
+        // Переход к следующей технике
+        router.push({
+          pathname: "/techniques/[id]",
+          params: {
+            id: protocol.techniques[nextIndex],
+            mode: 'protocol',
+            protocolId,
+            currentIndex: nextIndex
+          }
+        });
+      } else {
+        // Протокол завершен - возврат на главную
+        router.push('/(tabs)/techniques');
+      }
+    } else {
+      // Одиночная техника - возврат к списку
+      router.push('/(tabs)/techniques');
+    }
+  };
+
+  const handleBack = () => {
+    router.push('/(tabs)/techniques');
   };
 
   return (
@@ -31,7 +63,7 @@ export default function TechniqueDetailScreen() {
           title: technique.title,
           headerLeft: () => (
             <TouchableOpacity
-              onPress={() => router.push('/techniques')} // возвращаемся к предыдущему экрану
+              onPress={handleBack}
               style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }}
             >
               <MaterialCommunityIcons name="arrow-left" size={20} color="#4F46E5" />
@@ -41,18 +73,14 @@ export default function TechniqueDetailScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <TechniqueWrapper
-          title={technique.title}
-          description={technique.description}
-          onComplete={handleComplete}
-        >
-          {(finish) => (
-            <InteractiveComponent 
-              techniqueId={technique.id}
-              onComplete={finish}
-            />
-          )}
-        </TechniqueWrapper>
+        {/* Компонент техники с колбэком для завершения */}
+        <InteractiveComponent 
+          techniqueId={technique.id}
+          mode={mode as string}
+          protocolId={protocolId as string}
+          currentIndex={currentIndex ? parseInt(currentIndex as string) : 0}
+          onComplete={goToNextTechnique}
+        />
       </ScrollView>
     </View>
   );
@@ -64,46 +92,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#f9fafb',
   },
   content: {
-    padding: 10,
+   
   },
-  header: {
-    alignItems: 'center',
-  },
-  iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#EEF2FF',
+  protocolHeader: {
+    backgroundColor: '#EDE9FE',
+    padding: 16,
+    borderRadius: 12,
     marginBottom: 16,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  description: {
-    fontSize: 16,
-    color: '#6b7280',
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-  interactiveSection: {
-    marginTop: 16,
     alignItems: 'center',
   },
-  button: {
-    backgroundColor: '#4F46E5',
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 8,
-  },
-  buttonText: {
-    color: 'white',
-    fontWeight: '600',
+  protocolTitle: {
     fontSize: 16,
+    fontWeight: '600',
+    color: '#7C3AED',
+    marginBottom: 4,
+  },
+  progressText: {
+    fontSize: 14,
+    color: '#8B5CF6',
   },
 });

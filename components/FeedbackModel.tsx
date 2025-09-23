@@ -19,14 +19,23 @@ export const FeedbackComponent: React.FC<FeedbackComponentProps> = ({
   const [feedbackRating, setFeedbackRating] = React.useState(0);
 
   const handleSubmit = () => {
+    console.log("[FeedbackComponent] submitting feedback", {
+      techniqueId,
+      feedbackRating,
+    });
+
     if (feedbackRating > 0) {
       updateFeedback(techniqueId, Number(feedbackRating));
+      console.log("[FeedbackComponent] feedback updated in store");
       onUpdate?.({ rating: feedbackRating });
     }
+
     onComplete();
   };
 
+
   const handleSkip = () => {
+    console.log("[FeedbackComponent] feedback skipped", { techniqueId });
     onComplete();
   };
 

@@ -1,6 +1,7 @@
 import { SupportMessage } from "@/components/SupportMessage";
 import { Button } from "@/components/ui/Button";
 import { EvilIcons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -51,35 +52,50 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
     },
     {
       id: 3,
-      name: "Мой психолог",
-      name2: "Анна Петрова",
-      phone: "8-900-300-03-03",
+      name: "Горячая линия",
+      name2: "для участников боевых действий",
+      phone: "8-495-109-03-90",
       icon: "account",
-      whatsapp: "+79003000303",
+      whatsapp: "+74951090390",
     },
   ];
+  const router = useRouter();
 
+  const handleBreathingPress = () => {
+    router.push('/(tabs)/techniques?category=breathing');
+  };
+
+  const handleMeditationPress= () => {
+    router.push('/(tabs)/techniques?category=meditation');
+  };
+
+  const handleVisualizationPress = () => {
+    router.push('/(tabs)/techniques?category=visualization');
+  };
   const resources: Resource[] = [
     {
       id: 1,
       title: "Информация о ПТСР",
       description: "Симптомы, причины и методы лечения",
       icon: "book-open-variant",
-      url: "https://example.com/ptsd-info",
+      // url: "https://example.com/ptsd-info",
+      action: () => Alert.alert("Информация о ПТСР", "Эта функция скоро будет доступна!"),
     },
     {
       id: 2,
       title: "Группы поддержки",
       description: "Онлайн и офлайн встречи с другими ветеранами",
       icon: "account-group",
-      url: "https://example.com/support-groups",
+      // url: "https://example.com/support-groups",
+      action: () => Alert.alert("Группа поддержки", "Эта функция скоро будет доступна!"),
     },
     {
       id: 3,
       title: "Чат поддержки",
       description: "Анонимный чат с волонтерами-психологами",
       icon: "message-text",
-      url: "https://example.com/chat-support",
+      // url: "https://example.com/chat-support",
+      action: () => Alert.alert("Чат поддержки", "Эта функция скоро будет доступна!"),
     },
     {
       id: 4,
@@ -141,7 +157,7 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
           <Text style={styles.sectionTitle}>Экстренная помощь</Text>
           <MaterialCommunityIcons name="alert-circle" size={20} color="#EF4444" />
         </View>
-        
+
         {emergencyContacts.map((contact) => (
           <View
             key={contact.id}
@@ -150,7 +166,7 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
               contact.primary && styles.contactPrimary,
             ]}
           >
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => toggleContactExpansion(contact.id)}
               style={styles.contactHeader}
             >
@@ -183,7 +199,7 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
                     size="sm"
                     icon={<MaterialCommunityIcons name="phone" size={16} color="#fff" />}
                     onClick={() => handleCall(contact.phone)}
-                   
+
                   >
                     Позвонить
                   </Button>
@@ -198,12 +214,12 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
                       />
                     }
                     onClick={() => handleSMS(contact.phone)}
-                
+
                   >
                     СМС
                   </Button>
                 </View>
-                
+
                 {(contact.whatsapp || contact.telegram) && (
                   <View style={styles.actionRow}>
                     {contact.whatsapp && (
@@ -226,9 +242,9 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
                       <Button
                         variant="outline"
                         size="sm"
-                        icon={<EvilIcons 
-                          name="sc-telegram" 
-                          size={16} 
+                        icon={<EvilIcons
+                          name="sc-telegram"
+                          size={16}
                           color="#0088CC" />
                         }
                         onClick={() => handleTelegram(contact.telegram!)}
@@ -248,10 +264,10 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
           <Text style={styles.sectionTitle}>Полезные ресурсы</Text>
           <MaterialCommunityIcons name="book-open" size={20} color="#059669" />
         </View>
-        
+
         {resources.map((resource) => (
-          <TouchableOpacity 
-            key={resource.id} 
+          <TouchableOpacity
+            key={resource.id}
             style={styles.resourceCard}
             onPress={() => handleResourcePress(resource)}
           >
@@ -279,29 +295,39 @@ export const ResourcesScreen: React.FC<ResourcesScreenProps> = ({
           <Text style={styles.sectionTitle}>Быстрый доступ</Text>
           <MaterialCommunityIcons name="lightning-bolt" size={20} color="#F59E0B" />
         </View>
-        
         <View style={styles.quickActions}>
-          <TouchableOpacity style={styles.quickAction}>
+          <TouchableOpacity
+            style={styles.quickAction}
+            onPress={handleBreathingPress}
+          >
             <Feather name="wind" size={24} color="#4F46E5" />
             <Text style={styles.quickActionText}>Дыхание</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.quickAction}>
+
+          <TouchableOpacity
+            style={styles.quickAction}
+            onPress={handleMeditationPress}
+          >
             <MaterialCommunityIcons name="meditation" size={24} color="#059669" />
             <Text style={styles.quickActionText}>Медитация</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.quickAction}>
-            <MaterialCommunityIcons name="music" size={24} color="#DC2626" />
-            <Text style={styles.quickActionText}>Звуки</Text>
+
+          <TouchableOpacity
+            style={styles.quickAction}
+            onPress={handleVisualizationPress}
+          >
+            <MaterialCommunityIcons name="weather-sunny" size={24} color="#DC2626" />
+            <Text style={styles.quickActionText}>Визуал</Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
-    </View>
+      </ScrollView >
+    </View >
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9FAFB" },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { padding: 20 },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -309,10 +335,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     marginTop: 24,
   },
-  sectionTitle: { 
-    fontSize: 18, 
-    fontWeight: "600", 
-    color: "#111827" 
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#111827"
   },
 
   contactCard: {
@@ -330,9 +356,9 @@ const styles = StyleSheet.create({
     borderLeftColor: "#10B981",
     backgroundColor: "#F0FDF4",
   },
-  contactHeader: { 
-    flexDirection: "row", 
-    alignItems: "center", 
+  contactHeader: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   contactIcon: {
     width: 48,
@@ -343,18 +369,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 12,
   },
-  contactInfo: { 
+  contactInfo: {
     flex: 1,
     marginRight: 12,
   },
-  contactName: { 
-    fontSize: 16, 
-    fontWeight: "600", 
+  contactName: {
+    fontSize: 16,
+    fontWeight: "600",
     color: "#111827",
     marginBottom: 2,
   },
-  contactSub: { 
-    fontSize: 12, 
+  contactSub: {
+    fontSize: 12,
     color: "#6B7280",
     marginBottom: 2,
   },
@@ -396,15 +422,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 12,
   },
-  resourceTitle: { 
-    fontSize: 16, 
-    fontWeight: "600", 
+  resourceTitle: {
+    fontSize: 16,
+    fontWeight: "600",
     color: "#111827",
     marginBottom: 2,
   },
-  resourceDesc: { 
-    fontSize: 12, 
-    color: "#6B7280" 
+  resourceDesc: {
+    fontSize: 12,
+    color: "#6B7280"
   },
 
   quickActions: {

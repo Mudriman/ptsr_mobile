@@ -13,9 +13,11 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 import { useRouter } from "expo-router";
 import React from "react";
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View
 } from "react-native";
 
@@ -25,10 +27,30 @@ const ProfileScreen: React.FC = () => {
   const router = useRouter();
   const { logout } = useAuthStore();
   const { userProfile, memberSince, updateProfile } = useUserProfile();
-   const handleEditProfile = () => {
-    // Навигация к редактированию профиля
-    console.log("Edit profile pressed");
+
+  // Функция-заглушка для функций в разработке
+  const handleComingSoon = (featureName: string, type: 'info' | 'warning' = 'info') => {
+    const titles = {
+      info: "Функция в разработке",
+      warning: "Скоро будет доступно"
+    };
+    
+    const messages = {
+      info: `"${featureName}" скоро будет доступна!`,
+      warning: `Мы работаем над функцией "${featureName}"`
+    };
+
+    Alert.alert(
+      titles[type], 
+      messages[type],
+      [{ text: "Понятно", style: "default" }]
+    );
   };
+
+  const handleEditProfile = () => {
+    handleComingSoon("Редактирование профиля");
+  };
+
   const handleLogout = async () => {
     try {
       logout();
@@ -37,51 +59,88 @@ const ProfileScreen: React.FC = () => {
       console.error("Ошибка при выходе:", err);
     }
   };
-  
 
   const handleAchievementPress = (achievement: Achievement) => {
-    console.log('Achievement pressed:', achievement);
+    handleComingSoon(`Достижение`);
   };
 
   const handleViewAllAchievements = () => {
-    console.log("Вы нажали на посмотреть ачивки");
+    handleComingSoon("Просмотр всех достижений");
+  };
+
+  const handleProgressPress = () => {
+    handleComingSoon("Детальная статистика прогресса");
+  };
+
+  const handleStatsPress = () => {
+    handleComingSoon("Подробная статистика профиля");
   };
 
   const handleSettingPress = (settingId: string) => {
     const setting = settings.find(s => s.id === settingId);
+    
     if (setting?.toggle) {
       toggleSetting(settingId);
     } else {
-      // Обработка нажатия на нетoggle настройки
-      console.log(`Pressed: ${settingId}`);
+      // Заглушки для нетoggle настроек
+      switch(settingId) {
+        case 'notifications':
+          handleComingSoon("Управление уведомлениями");
+          break;
+        case 'privacy':
+          handleComingSoon("Настройки приватности");
+          break;
+        case 'help':
+          handleComingSoon("Помощь и поддержка");
+          break;
+        case 'about':
+          handleComingSoon("О приложении");
+          break;
+        case 'language':
+          handleComingSoon("Смена языка");
+          break;
+        case 'theme':
+          handleComingSoon("Смена темы оформления");
+          break;
+        default:
+          handleComingSoon("Эта настройка");
+      }
     }
   };
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Блок профиля */}
-        <ProfileCard
-          userName={userProfile.name}
-          userEmail={userProfile.email}
-          memberSince={memberSince}
-          stats={userProfile.stats}
-          onEditPress={handleEditProfile}
-          isOnline={userProfile.isOnline}
-        />
+        <TouchableOpacity onPress={handleStatsPress}>
+          <ProfileCard
+            userName={userProfile.name}
+            userEmail={userProfile.email}
+            memberSince={memberSince}
+            stats={userProfile.stats}
+            onEditPress={handleEditProfile}
+            isOnline={userProfile.isOnline}
+          />
+        </TouchableOpacity>
 
         {/* Достижения */}
-        <AchievementsSection
-          achievements={achievements}
-          onAchievementPress={handleAchievementPress}
-          onViewAll={handleViewAllAchievements}
-        />
+        <TouchableOpacity onPress={() => handleComingSoon("Раздел достижений")}>
+          <AchievementsSection
+            achievements={achievements}
+            onAchievementPress={handleAchievementPress}
+            onViewAll={handleViewAllAchievements}
+          />
+        </TouchableOpacity>
 
         {/* Прогресс */}
-        <ProgressSection
-          completedLessons={15}
-          averageRating={4.5}
-          activeDays={21}
-        />
+        <TouchableOpacity onPress={handleProgressPress}>
+          <ProgressSection
+            completedLessons={15}
+            averageRating={4.5}
+            activeDays={21}
+          />
+        </TouchableOpacity>
+
         {/* Настройки */}
         <SettingsSection
           settings={settings}
@@ -113,8 +172,7 @@ const ProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F9FAFB" },
   content: {
-    padding: 16,
-    paddingBottom: 8, // Добавляем отступ снизу
+    padding: 20,
   },
 
   // Profile Card
